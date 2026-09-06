@@ -35,7 +35,7 @@ export const citaFileSchema = z
   .refine(
     (file) =>
       (ALLOWED_FILE_MIME_TYPES as readonly string[]).includes(file.type),
-    "Solo se permiten imágenes (PNG, JPG, WEBP) o PDF",
+    "Solo se permiten imágenes (PNG, JPG, WEBP)",
   )
   .optional();
 

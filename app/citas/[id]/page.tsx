@@ -36,6 +36,7 @@ export default async function EditCitaPage({
             lugar: cita.lugar,
             archivoNombre: cita.archivoNombre,
             archivoUrl: cita.archivoUrl,
+            archivoMime: cita.archivoMime,
           }}
         />
       </div>

@@ -121,7 +121,7 @@ export async function createCitaAction(
     hora: parsedFields.data.hora,
     lugar: parsedFields.data.lugar,
     file: filePayload,
-  });
+  }, session.email);
 
   if (!result.ok) {
     return { ok: false, message: result.error, values };
@@ -198,7 +198,7 @@ export async function updateCitaAction(
     hora: parsedFields.data.hora,
     lugar: parsedFields.data.lugar,
     file: filePayload,
-  });
+  }, session.email);
 
   if (!result.ok) {
     return { ok: false, message: result.error, values };

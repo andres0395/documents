@@ -23,6 +23,7 @@ interface AppointmentFormProps {
     lugar: string;
     archivoNombre?: string | null;
     archivoUrl?: string | null;
+    archivoMime?: string | null;
   };
 }
 

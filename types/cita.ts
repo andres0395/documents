@@ -22,6 +22,7 @@ export interface CitaDTO {
   archivoUrl: string | null;
   archivoId: string | null;
   archivoNombre: string | null;
+  archivoMime: string | null;
   /** ISO-8601 timestamp string. */
   createdAt: string;
   /** ISO-8601 timestamp string. */
@@ -38,6 +39,7 @@ export function toCitaDTO(cita: Cita): CitaDTO {
     archivoUrl: cita.archivoUrl,
     archivoId: cita.archivoId,
     archivoNombre: cita.archivoNombre,
+    archivoMime: cita.archivoMime,
     createdAt: cita.createdAt.toISOString(),
     updatedAt: cita.updatedAt.toISOString(),
   };
@@ -58,6 +60,7 @@ export interface CitaView {
   archivoUrl: string | null;
   archivoId: string | null;
   archivoNombre: string | null;
+  archivoMime: string | null;
 }
 
 /**
@@ -72,6 +75,7 @@ export interface CreateCitaInput {
   archivoUrl?: string | null;
   archivoId?: string | null;
   archivoNombre?: string | null;
+  archivoMime?: string | null;
 }
 
 export interface UpdateCitaInput {
@@ -83,6 +87,7 @@ export interface UpdateCitaInput {
   archivoUrl?: string | null;
   archivoId?: string | null;
   archivoNombre?: string | null;
+  archivoMime?: string | null;
 }
 
 // ---------------------------------------------------------------------------

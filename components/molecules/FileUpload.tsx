@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
 import { Label } from "@/components/atoms/Label";
 import { cn } from "@/lib/cn";
-import Link from "next/link";
 
 interface FileUploadProps {
   name: string;
@@ -13,10 +13,16 @@ interface FileUploadProps {
   hint?: string;
   defaultFileName?: string;
   defaultFileUrl?: string | null;
+  defaultFileMime?: string | null;
   accept?: string;
 }
 
-const ACCEPT_HINT = "Imágenes (PNG, JPG, WEBP) o PDF. Máximo 10 MB.";
+const ACCEPT_HINT = "Imágenes (PNG, JPG, WEBP). Máximo 10 MB.";
+const IMAGE_MIME_PREFIX = "image/";
+
+function looksLikeImage(mime: string | null | undefined): boolean {
+  return typeof mime === "string" && mime.startsWith(IMAGE_MIME_PREFIX);
+}
 
 export function FileUpload({
   name,
@@ -26,26 +32,65 @@ export function FileUpload({
   hint,
   defaultFileName,
   defaultFileUrl,
-  accept = "application/pdf,image/png,image/jpeg,image/webp",
+  defaultFileMime,
+  accept = "image/png,image/jpeg,image/webp",
 }: FileUploadProps) {
   const inputId = useId();
   const [fileName, setFileName] = useState<string | null>(
     defaultFileName ?? null,
   );
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewMime, setPreviewMime] = useState<string | null>(
+    defaultFileMime ?? null,
+  );
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  // Local object URL for the freshly picked file. Revoked on unmount or
+  // when the user picks a different file so we never leak memory.
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    setFileName(file?.name ?? defaultFileName ?? null);
+
+    if (previewUrl && previewUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    if (!file) {
+      setFileName(defaultFileName ?? null);
+      setPreviewUrl(null);
+      setPreviewMime(defaultFileMime ?? null);
+      return;
+    }
+
+    setFileName(file.name);
+    setPreviewMime(file.type);
+    setPreviewUrl(looksLikeImage(file.type) ? URL.createObjectURL(file) : null);
   };
 
   const handleClear = () => {
     if (inputRef.current) inputRef.current.value = "";
+    if (previewUrl && previewUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(previewUrl);
+    }
     setFileName(defaultFileName ?? null);
+    setPreviewUrl(null);
+    setPreviewMime(defaultFileMime ?? null);
   };
 
+  // Show the freshly picked file if there is one; otherwise show whatever
+  // was already stored on the cita (only when it's an image).
+  const shownPreviewUrl = previewUrl ?? (looksLikeImage(defaultFileMime) ? defaultFileUrl ?? null : null);
+  const hasPreview = Boolean(shownPreviewUrl);
+
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <Label htmlFor={inputId} required={required}>
         {label}
       </Label>
@@ -98,18 +143,29 @@ export function FileUpload({
         ) : null}
       </div>
 
-      {fileName && defaultFileUrl ? (
-        <p className="text-xs text-zinc-400">
-          Archivo actual:{" "}
-          <Link
-            href={defaultFileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-indigo-300 underline underline-offset-2 hover:text-indigo-200"
-          >
-            {fileName}
-          </Link>{" "}
-          <span className="text-zinc-500">(sube uno nuevo para reemplazarlo)</span>
+      {hasPreview ? (
+        <a
+          href={shownPreviewUrl!}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group block w-fit overflow-hidden rounded-md border border-zinc-800 bg-zinc-900/60 transition-colors hover:border-indigo-500"
+          title="Clic para ver en tamaño completo"
+        >
+          <Image
+            src={shownPreviewUrl!}
+            alt={fileName ?? "Vista previa"}
+            width={320}
+            height={128}
+            className="block h-32 w-auto max-w-xs object-cover transition-transform group-hover:scale-[1.02]"
+            unoptimized
+          />
+        </a>
+      ) : null}
+
+      {fileName && defaultFileUrl && !previewUrl ? (
+        <p className="text-xs text-zinc-500">
+          Archivo actual: <span className="text-zinc-300">{fileName}</span>.
+          Sube uno nuevo para reemplazarlo.
         </p>
       ) : null}
 
@@ -122,9 +178,7 @@ export function FileUpload({
           {error}
         </p>
       ) : (
-        <p className="text-xs text-zinc-500">
-          {hint ?? ACCEPT_HINT}
-        </p>
+        <p className="text-xs text-zinc-500">{hint ?? ACCEPT_HINT}</p>
       )}
     </div>
   );

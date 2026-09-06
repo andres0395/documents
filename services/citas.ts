@@ -1,5 +1,5 @@
 import { citaRepository } from "@/repositories/citas";
-import { googleDrive } from "@/services/google-drive";
+import { cloudflareR2 } from "@/services/cloudflare-r2";
 import type { Cita, CreateCitaInput, CitaListFilters } from "@/types/cita";
 
 export type ServiceResult<T> =
@@ -24,7 +24,11 @@ function safeFileBaseName(value: string): string {
   return trimmed.replace(/[\\/:*?"<>|]/g, "-").slice(0, 80);
 }
 
-function buildDriveFolderName(nombre: string): string {
+// function buildDriveFolderName(nombre: string): string {
+//   return safeFileBaseName(nombre);
+// }
+
+function buildR2FolderName(nombre: string): string {
   return safeFileBaseName(nombre);
 }
 
@@ -52,6 +56,7 @@ export const citaService = {
   async create(
     userId: string,
     payload: CitaFormPayload,
+    email: string,
   ): Promise<ServiceResult<Cita>> {
     if (!payload.nombre.trim()) {
       return { ok: false, error: "El nombre de la cita es obligatorio" };
@@ -69,19 +74,20 @@ export const citaService = {
 
     if (payload.file) {
       try {
-        const uploaded = await googleDrive.uploadAppointmentFile({
-          folderName: buildDriveFolderName(payload.nombre),
+        const uploaded = await cloudflareR2.uploadAppointmentFile({
+          folderName: buildR2FolderName(email),
           file: {
             buffer: payload.file.buffer,
             filename: payload.file.filename,
+            mimeType: payload.file.mimeType,
           },
         });
         archivoUrl = uploaded.url;
-        archivoId = uploaded.fileId;
+        archivoId = uploaded.key;
         archivoNombre = uploaded.fileName;
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : "Error al subir el archivo a Drive";
+          err instanceof Error ? err.message : "Error al subir el archivo a R2";
         return { ok: false, error: message };
       }
     }
@@ -103,6 +109,7 @@ export const citaService = {
   async update(
     userId: string,
     payload: CitaFormPayload & { id: string },
+    email: string,
   ): Promise<ServiceResult<Cita>> {
     const existing = await citaRepository.findById(payload.id, userId);
     if (!existing) {
@@ -122,22 +129,25 @@ export const citaService = {
     let archivoUrl: string | null | undefined = undefined;
     let archivoId: string | null | undefined = undefined;
     let archivoNombre: string | null | undefined = undefined;
+    let archivoMime: string | null | undefined = undefined;
 
     if (payload.file) {
       try {
-        const uploaded = await googleDrive.uploadAppointmentFile({
-          folderName: buildDriveFolderName(payload.nombre),
+        const uploaded = await cloudflareR2.uploadAppointmentFile({
+          folderName: buildR2FolderName(email),
           file: {
             buffer: payload.file.buffer,
             filename: payload.file.filename,
+            mimeType: payload.file.mimeType,
           },
         });
         archivoUrl = uploaded.url;
-        archivoId = uploaded.fileId;
+        archivoId = uploaded.key;
         archivoNombre = uploaded.fileName;
+        archivoMime = uploaded.mimeType;
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : "Error al subir el archivo a Drive";
+          err instanceof Error ? err.message : "Error al subir el archivo a R2";
         return { ok: false, error: message };
       }
     }
@@ -150,6 +160,7 @@ export const citaService = {
       archivoUrl,
       archivoId,
       archivoNombre,
+      archivoMime,
     });
     return { ok: true, data: cita };
   },

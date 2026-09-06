@@ -88,6 +88,7 @@ class CitaRepository implements ICitaRepository {
         archivoUrl: input.archivoUrl ?? null,
         archivoId: input.archivoId ?? null,
         archivoNombre: input.archivoNombre ?? null,
+        archivoMime: input.archivoMime ?? null,
       },
     });
   }
@@ -107,6 +108,7 @@ class CitaRepository implements ICitaRepository {
         archivoUrl: data.archivoUrl ?? null,
         archivoId: data.archivoId ?? null,
         archivoNombre: data.archivoNombre ?? null,
+        archivoMime: data.archivoMime ?? null,
       },
     });
   }
