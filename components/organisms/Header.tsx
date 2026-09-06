@@ -14,6 +14,7 @@ interface HeaderProps {
 
 const NAV_LINKS: Array<{ href: string; label: string; roles: ReadonlySet<RoleName> }> = [
   { href: "/citas", label: "Mis citas", roles: new Set<RoleName>(["admin", "editor"]) },
+  { href: "/convertir", label: "Convertir audio", roles: new Set<RoleName>(["admin", "editor"]) },
   { href: "/admin/usuarios", label: "Usuarios", roles: new Set<RoleName>(["admin"]) },
 ];
 
@@ -21,7 +22,7 @@ export function Header({ userLabel, userRole }: HeaderProps) {
   const visibleLinks = NAV_LINKS.filter((link) => link.roles.has(userRole));
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-800 bg-zinc-950/85 backdrop-blur supports-[backdrop-filter]:bg-zinc-950/65">
+    <header className="sticky top-0 z-30 border-b border-zinc-800 bg-zinc-950/85 backdrop-blur supports-backdrop-filter:bg-zinc-950/65">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href="/dashboard"

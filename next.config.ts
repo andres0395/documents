@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "10mb",
     },
   },
+  // `fluent-ffmpeg` y `ffmpeg-static` deben quedar fuera del bundling
+  // de Next.js: el binario estático es un archivo nativo con permisos
+  // de ejecución que no debe ser procesado por el compilador. Al
+  // declararlos acá Next.js los deja tal cual vienen en `node_modules`.
+  serverExternalPackages: ["fluent-ffmpeg", "ffmpeg-static"],
   images: {
     // Allow next/image to optimize images fetched from Cloudflare R2 and
     // from the custom public base URL (if any). The hostname patterns are

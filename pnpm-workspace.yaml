@@ -1,6 +1,7 @@
 allowBuilds:
   '@prisma/engines': false
   esbuild: false
+  ffmpeg-static: true
   prisma: false
   sharp: false
   unrs-resolver: false
