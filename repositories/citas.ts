@@ -1,5 +1,5 @@
 import type { Prisma } from "@/lib/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import type { Cita, CreateCitaInput, UpdateCitaInput, CitaListFilters } from "@/types/cita";
 
 export interface ICitaRepository {
@@ -66,18 +66,22 @@ function buildWhere(
 
 class CitaRepository implements ICitaRepository {
   async list(userId: string): Promise<Cita[]> {
+    const prisma = await getPrisma();
     return prisma.cita.findMany({ where: { userId }, orderBy: DEFAULT_ORDER });
   }
 
   async findById(id: string, userId: string): Promise<Cita | null> {
+    const prisma = await getPrisma();
     return prisma.cita.findFirst({ where: { id, userId } });
   }
 
   async findByIdRaw(id: string): Promise<Cita | null> {
+    const prisma = await getPrisma();
     return prisma.cita.findUnique({ where: { id } });
   }
 
   async create(input: CreateCitaInput & { userId: string }): Promise<Cita> {
+    const prisma = await getPrisma();
     return prisma.cita.create({
       data: {
         userId: input.userId,
@@ -98,6 +102,7 @@ class CitaRepository implements ICitaRepository {
     userId: string,
     data: UpdateCitaInputData,
   ): Promise<Cita> {
+    const prisma = await getPrisma();
     return prisma.cita.update({
       where: { id, userId },
       data: {
@@ -116,6 +121,7 @@ class CitaRepository implements ICitaRepository {
   async delete(id: string, userId: string): Promise<void> {
     // Compound where ensures we never delete someone else's cita even
     // by a buggy caller. P2005 (record not found) is a normal outcome.
+    const prisma = await getPrisma();
     await prisma.cita.deleteMany({ where: { id, userId } });
   }
 
@@ -125,6 +131,7 @@ class CitaRepository implements ICitaRepository {
     skip: number,
     take: number,
   ): Promise<{ data: Cita[]; total: number }> {
+    const prisma = await getPrisma();
     const where = buildWhere(userId, filters);
     const [data, total] = await prisma.$transaction([
       prisma.cita.findMany({
@@ -143,6 +150,7 @@ class CitaRepository implements ICitaRepository {
     start: Date,
     end: Date,
   ): Promise<Cita[]> {
+    const prisma = await getPrisma();
     const where: Prisma.CitaWhereInput = {
       fecha: { gte: start, lt: end },
     };

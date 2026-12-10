@@ -1,5 +1,5 @@
 import type { Prisma, Role, User } from "@/lib/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 export interface IUserRepository {
   findById(id: string): Promise<User | null>;
@@ -35,14 +35,17 @@ function buildWhere(
 
 class UserRepository implements IUserRepository {
   async findById(id: string): Promise<User | null> {
+    const prisma = await getPrisma();
     return prisma.user.findUnique({ where: { id } });
   }
 
   async findByEmail(email: string): Promise<User | null> {
+    const prisma = await getPrisma();
     return prisma.user.findUnique({ where: { email } });
   }
 
   async list(): Promise<User[]> {
+    const prisma = await getPrisma();
     return prisma.user.findMany({ orderBy: { createdAt: "desc" } });
   }
 
@@ -51,6 +54,7 @@ class UserRepository implements IUserRepository {
     take: number,
     filters?: { nombre?: string; email?: string; role?: Role },
   ): Promise<{ data: User[]; total: number }> {
+    const prisma = await getPrisma();
     const where = buildWhere(filters);
     const [data, total] = await prisma.$transaction([
       prisma.user.findMany({
@@ -65,22 +69,27 @@ class UserRepository implements IUserRepository {
   }
 
   async count(): Promise<number> {
+    const prisma = await getPrisma();
     return prisma.user.count();
   }
 
   async countByRole(role: Role): Promise<number> {
+    const prisma = await getPrisma();
     return prisma.user.count({ where: { role } });
   }
 
   async create(input: Prisma.UserCreateInput): Promise<User> {
+    const prisma = await getPrisma();
     return prisma.user.create({ data: input });
   }
 
   async update(id: string, data: Prisma.UserUpdateInput): Promise<User> {
+    const prisma = await getPrisma();
     return prisma.user.update({ where: { id }, data });
   }
 
   async delete(id: string): Promise<void> {
+    const prisma = await getPrisma();
     await prisma.user.delete({ where: { id } });
   }
 }
