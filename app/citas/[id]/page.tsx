@@ -3,6 +3,7 @@ import { PageLayout } from "@/components/templates/PageLayout";
 import { AppointmentForm } from "@/components/organisms/AppointmentForm";
 import { citaService } from "@/services/citas";
 import { requireSession } from "@/lib/auth/require-session";
+import { getCitaFileLimitBytes } from "@/lib/validation/citas";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function EditCitaPage({
         <AppointmentForm
           mode="edit"
           citaId={cita.id}
+          maxFileSizeBytes={getCitaFileLimitBytes()}
           defaults={{
             nombre: cita.nombre,
             fecha: cita.fecha,

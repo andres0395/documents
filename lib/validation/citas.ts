@@ -25,12 +25,19 @@ export const citaFormSchema = z.object({
 
 export type CitaFormInput = z.infer<typeof citaFormSchema>;
 
+export function getCitaFileLimitBytes(): number {
+  // The entire multipart request must fit within Amplify's 6 MB compute limit.
+  return process.env.AMPLIFY_BACKEND_BRANCH_ARN || process.env.DB_PROVIDER === "amplify"
+    ? 5 * 1024 * 1024
+    : MAX_FILE_SIZE_BYTES;
+}
+
 export const citaFileSchema = z
   .instanceof(File, { message: "Archivo inválido" })
   .refine((file) => file.size > 0, "El archivo está vacío")
   .refine(
-    (file) => file.size <= MAX_FILE_SIZE_BYTES,
-    "El archivo no puede superar los 10 MB",
+    (file) => file.size <= getCitaFileLimitBytes(),
+    { error: () => `El archivo no puede superar los ${getCitaFileLimitBytes() / (1024 * 1024)} MB` },
   )
   .refine(
     (file) =>

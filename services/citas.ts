@@ -71,6 +71,7 @@ export const citaService = {
     let archivoUrl: string | null = null;
     let archivoId: string | null = null;
     let archivoNombre: string | null = null;
+    let archivoMime: string | null = null;
 
     if (payload.file) {
       try {
@@ -85,6 +86,7 @@ export const citaService = {
         archivoUrl = uploaded.url;
         archivoId = uploaded.key;
         archivoNombre = uploaded.fileName;
+        archivoMime = uploaded.mimeType;
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Error al subir el archivo a R2";
@@ -100,6 +102,7 @@ export const citaService = {
       archivoUrl,
       archivoId,
       archivoNombre,
+      archivoMime,
     };
 
     const cita = await citaRepository.create({ ...input, userId });

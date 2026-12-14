@@ -26,9 +26,16 @@ type UploadClientDocumentResult = {
   url: string;
 };
 
+export class R2ConfigurationError extends Error {
+  constructor(public readonly variable: string) {
+    super(`Missing environment variable: ${variable}`);
+    this.name = "R2ConfigurationError";
+  }
+}
+
 function getRequiredEnv(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`Missing environment variable: ${name}`);
+  if (!value) throw new R2ConfigurationError(name);
   return value;
 }
 

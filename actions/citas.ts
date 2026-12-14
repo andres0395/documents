@@ -83,7 +83,7 @@ export async function createCitaAction(
       Object.assign(fieldErrors, flattenZodErrors(parsedFields.error));
     }
     if (parsedFile && !parsedFile.success) {
-      Object.assign(fieldErrors, flattenZodErrors(parsedFile.error));
+      fieldErrors.archivo = parsedFile.error.issues[0]?.message ?? "Archivo inválido";
     }
     return {
       ok: false,
@@ -159,7 +159,7 @@ export async function updateCitaAction(
       Object.assign(fieldErrors, flattenZodErrors(parsedFields.error));
     }
     if (parsedFile && !parsedFile.success) {
-      Object.assign(fieldErrors, flattenZodErrors(parsedFile.error));
+      fieldErrors.archivo = parsedFile.error.issues[0]?.message ?? "Archivo inválido";
     }
     return {
       ok: false,

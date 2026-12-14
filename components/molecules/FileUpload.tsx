@@ -15,9 +15,9 @@ interface FileUploadProps {
   defaultFileUrl?: string | null;
   defaultFileMime?: string | null;
   accept?: string;
+  maxFileSizeBytes: number;
 }
 
-const ACCEPT_HINT = "Imágenes (PNG, JPG, WEBP). Máximo 10 MB.";
 const IMAGE_MIME_PREFIX = "image/";
 
 function looksLikeImage(mime: string | null | undefined): boolean {
@@ -33,6 +33,7 @@ export function FileUpload({
   defaultFileName,
   defaultFileUrl,
   defaultFileMime,
+  maxFileSizeBytes,
   accept = "image/png,image/jpeg,image/webp",
 }: FileUploadProps) {
   const inputId = useId();
@@ -40,10 +41,10 @@ export function FileUpload({
     defaultFileName ?? null,
   );
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [previewMime, setPreviewMime] = useState<string | null>(
-    defaultFileMime ?? null,
-  );
+  const [sizeError, setSizeError] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const maxFileSizeMb = maxFileSizeBytes / (1024 * 1024);
+  const fileError = sizeError || error;
 
   // Local object URL for the freshly picked file. Revoked on unmount or
   // when the user picks a different file so we never leak memory.
@@ -58,30 +59,30 @@ export function FileUpload({
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
-    if (previewUrl && previewUrl.startsWith("blob:")) {
-      URL.revokeObjectURL(previewUrl);
-    }
+    const message = file && file.size > maxFileSizeBytes
+      ? `El archivo no puede superar los ${maxFileSizeMb} MB`
+      : "";
+    event.currentTarget.setCustomValidity(message);
+    setSizeError(message);
 
     if (!file) {
       setFileName(defaultFileName ?? null);
       setPreviewUrl(null);
-      setPreviewMime(defaultFileMime ?? null);
       return;
     }
 
     setFileName(file.name);
-    setPreviewMime(file.type);
-    setPreviewUrl(looksLikeImage(file.type) ? URL.createObjectURL(file) : null);
+    setPreviewUrl(!message && looksLikeImage(file.type) ? URL.createObjectURL(file) : null);
   };
 
   const handleClear = () => {
-    if (inputRef.current) inputRef.current.value = "";
-    if (previewUrl && previewUrl.startsWith("blob:")) {
-      URL.revokeObjectURL(previewUrl);
+    if (inputRef.current) {
+      inputRef.current.value = "";
+      inputRef.current.setCustomValidity("");
     }
+    setSizeError("");
     setFileName(defaultFileName ?? null);
     setPreviewUrl(null);
-    setPreviewMime(defaultFileMime ?? null);
   };
 
   // Show the freshly picked file if there is one; otherwise show whatever
@@ -98,7 +99,7 @@ export function FileUpload({
       <div
         className={cn(
           "flex items-center gap-3 rounded-md border border-dashed bg-zinc-900/50 px-3 py-2.5",
-          error
+          fileError
             ? "border-red-500"
             : "border-zinc-700 hover:border-zinc-600",
         )}
@@ -110,6 +111,8 @@ export function FileUpload({
           type="file"
           accept={accept}
           onChange={handleFileChange}
+          aria-invalid={Boolean(fileError)}
+          aria-describedby={`${inputId}-feedback`}
           className="block w-full text-sm text-zinc-300
             file:mr-3 file:rounded-md file:border-0
             file:bg-indigo-500 file:px-3 file:py-1.5
@@ -169,16 +172,18 @@ export function FileUpload({
         </p>
       ) : null}
 
-      {error ? (
+      {fileError ? (
         <p
-          id={`${inputId}-error`}
+          id={`${inputId}-feedback`}
           role="alert"
           className="text-xs font-medium text-red-400"
         >
-          {error}
+          {fileError}
         </p>
       ) : (
-        <p className="text-xs text-zinc-500">{hint ?? ACCEPT_HINT}</p>
+        <p id={`${inputId}-feedback`} className="text-xs text-zinc-500">
+          {hint ?? `Imágenes (PNG, JPG, WEBP). Máximo ${maxFileSizeMb} MB.`}
+        </p>
       )}
     </div>
   );

@@ -15,6 +15,7 @@ import { toDateInputValue } from "@/lib/date";
 
 interface AppointmentFormProps {
   mode: "create" | "edit";
+  maxFileSizeBytes: number;
   citaId?: string;
   defaults?: {
     nombre: string;
@@ -31,6 +32,7 @@ const INITIAL_STATE: CitaActionState = { ok: false, message: "" };
 
 export function AppointmentForm({
   mode,
+  maxFileSizeBytes,
   citaId,
   defaults,
 }: AppointmentFormProps) {
@@ -155,9 +157,11 @@ export function AppointmentForm({
       <FileUpload
         name="archivo"
         label="Archivo adjunto (opcional)"
+        maxFileSizeBytes={maxFileSizeBytes}
         error={state.fieldErrors?.archivo}
         defaultFileName={defaults?.archivoNombre ?? undefined}
         defaultFileUrl={defaults?.archivoUrl ?? null}
+        defaultFileMime={defaults?.archivoMime}
       />
 
       <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">

@@ -1,4 +1,5 @@
-import { cloudflareR2Service } from "@/lib/cloudflare-r2/service";
+import { S3ServiceException } from "@aws-sdk/client-s3";
+import { cloudflareR2Service, R2ConfigurationError } from "@/lib/cloudflare-r2/service";
 
 export interface UploadedFile {
   key: string;
@@ -46,9 +47,17 @@ export const cloudflareR2 = {
         mimeType: result.contentType,
       };
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Error desconocido al subir a R2";
-      throw new CloudflareR2UploadError(message, err);
+      console.error("[r2:appointment-upload] Falló la carga del adjunto", {
+        error: err instanceof Error ? err.name : "UnknownError",
+        missingVariable: err instanceof R2ConfigurationError ? err.variable : undefined,
+        status: err instanceof S3ServiceException ? err.$metadata.httpStatusCode : undefined,
+        requestId: err instanceof S3ServiceException ? err.$metadata.requestId : undefined,
+        sizeBytes: params.file.buffer.byteLength,
+      });
+      throw new CloudflareR2UploadError(
+        "No se pudo subir la foto. Intenta otra vez o guarda la cita sin adjunto.",
+        err,
+      );
     }
   },
 };
